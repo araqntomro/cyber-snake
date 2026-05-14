@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYBER SNAKE — Neon Grid</title>
+  <meta name="description" content="A cyberpunk neon-themed Snake game with leaderboard, glitch effects, and glassmorphism UI. Built with HTML5 Canvas and Vanilla JavaScript." />
+
+  <!-- Google Fonts: Outfit for UI, Share Tech Mono for terminal feel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       BACKGROUND DECORATIVE GRID LINES
+  ═══════════════════════════════════════════ -->
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <div class="scanline" aria-hidden="true"></div>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN WRAPPER
+  ═══════════════════════════════════════════ -->
+  <main id="app">
+
+    <!-- ─────────────── START SCREEN ─────────────── -->
+    <section id="screen-start" class="screen active" role="region" aria-label="Start Screen">
+      <div class="panel glass">
+        <div class="logo-wrap">
+          <h1 class="glitch" data-text="CYBER SNAKE">CYBER SNAKE</h1>
+          <p class="tagline">// NEON GRID v2.0.77 //</p>
+        </div>
+
+        <ul class="instructions" aria-label="Game Instructions">
+          <li><span class="key">↑ ↓ ← →</span> or <span class="key">W A S D</span> — Move</li>
+          <li><span class="key">P</span> — Pause / Resume</li>
+          <li>Eat food to grow &amp; level up</li>
+          <li>Speed increases every 10 points</li>
+        </ul>
+
+        <div class="btn-group">
+          <button id="btn-start" class="btn btn-primary" aria-label="Initialize and start game">
+            <span class="btn-glow"></span>
+            INITIALIZE
+          </button>
+          <button id="btn-leaderboard-open" class="btn btn-secondary" aria-label="View leaderboard">
+            LEADERBOARD
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────── GAME SCREEN ─────────────── -->
+    <section id="screen-game" class="screen" role="region" aria-label="Game Screen">
+      <!-- HUD Bar -->
+      <div class="hud" role="status" aria-live="polite">
+        <div class="hud-item">
+          <span class="hud-label">SCORE</span>
+          <span class="hud-value" id="hud-score">0</span>
+        </div>
+        <div class="hud-item hud-center">
+          <span class="hud-title glitch-sm" data-text="CYBER SNAKE">CYBER SNAKE</span>
+        </div>
+        <div class="hud-item hud-right">
+          <span class="hud-label">LEVEL</span>
+          <span class="hud-value" id="hud-level">1</span>
+        </div>
+      </div>
+
+      <!-- HTML5 Canvas — the actual game board -->
+      <canvas id="game-canvas" aria-label="Cyber Snake game board"></canvas>
+
+      <!-- Pause overlay -->
+      <div id="pause-overlay" class="pause-overlay hidden" aria-hidden="true">
+        <p class="pause-text glitch" data-text="// PAUSED //">// PAUSED //</p>
+        <p class="pause-sub">Press <span class="key">P</span> to resume</p>
+      </div>
+    </section>
+
+    <!-- ─────────────── GAME OVER SCREEN ─────────────── -->
+    <section id="screen-gameover" class="screen" role="region" aria-label="Game Over Screen">
+      <div class="panel glass">
+        <h2 class="glitch glitch-red" data-text="GAME OVER">GAME OVER</h2>
+        <p class="go-sub">SYSTEM FAILURE DETECTED</p>
+
+        <div class="score-display">
+          <span class="score-label">FINAL SCORE</span>
+          <span class="score-value" id="final-score">0</span>
+        </div>
+
+        <div class="score-display">
+          <span class="score-label">LEVEL REACHED</span>
+          <span class="score-value" id="final-level">1</span>
+        </div>
+
+        <!-- Input for player name -->
+        <div class="name-input-wrap">
+          <label for="player-name" class="sr-only">Enter your name for the leaderboard</label>
+          <input
+            type="text"
+            id="player-name"
+            class="name-input"
+            placeholder="ENTER CODENAME…"
+            maxlength="12"
+            autocomplete="off"
+            aria-label="Enter your codename for the leaderboard"
+          />
+        </div>
+
+        <div class="btn-group">
+          <button id="btn-save-score" class="btn btn-primary" aria-label="Save score to leaderboard">
+            SAVE SCORE
+          </button>
+          <button id="btn-restart" class="btn btn-secondary" aria-label="Restart the game">
+            RESTART
+          </button>
+          <button id="btn-menu" class="btn btn-ghost" aria-label="Return to main menu">
+            MAIN MENU
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────── LEADERBOARD SCREEN ─────────────── -->
+    <section id="screen-leaderboard" class="screen" role="region" aria-label="Leaderboard Screen">
+      <div class="panel glass panel-wide">
+        <h2 class="glitch" data-text="LEADERBOARD">LEADERBOARD</h2>
+        <p class="tagline">// TOP OPERATIVES //</p>
+
+        <table class="lb-table" role="table" aria-label="Top 5 Scores">
+          <thead>
+            <tr>
+              <th scope="col">RANK</th>
+              <th scope="col">CODENAME</th>
+              <th scope="col">SCORE</th>
+              <th scope="col">LEVEL</th>
+            </tr>
+          </thead>
+          <tbody id="lb-body">
+            <!-- Dynamically filled by script.js -->
+          </tbody>
+        </table>
+
+        <div class="btn-group">
+          <button id="btn-leaderboard-play" class="btn btn-primary" aria-label="Play the game">
+            PLAY
+          </button>
+          <button id="btn-leaderboard-back" class="btn btn-ghost" aria-label="Return to main menu">
+            BACK
+          </button>
+          <button id="btn-clear-lb" class="btn btn-danger" aria-label="Clear leaderboard data">
+            CLEAR DATA
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
